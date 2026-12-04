@@ -2,7 +2,7 @@
 
 // 1. My method vs the usual 400 strongest (19 held-out flights, RaCo + LightGlue).
 const METRICS = [
-  { label: 'Failed poses', unit: '%', base: 8.0, mine: 6.2, fmt: v => v.toFixed(1) + ' %' },
+  { label: 'Failed poses, near-flat views', unit: '%', base: 8.0, mine: 6.2, fmt: v => v.toFixed(1) + ' %' },
   { label: 'Map size', unit: 'MB', base: 12.9, mine: 3.2, fmt: v => v.toFixed(1) + ' MB' },
   { label: 'Time per query (CPU)', unit: 'ms', base: 398, mine: 165, fmt: v => Math.round(v) + ' ms' },
 ];
@@ -56,9 +56,59 @@ if (hp) {
     lt.setAttribute('x', x + 8); lt.setAttribute('y', y + 14);
     hp.querySelectorAll('.hp-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fix === String(fix))));
     cap.textContent = fix
-      ? `With the fix the label lands on the point: off by (${dx}, ${dy}) px, which is noise.`
-      : `On a view turned by 180°, the average training label sits (${dx}, ${dy}) px away from the real point: more than half a pixel.`;
+      ? `Fixed: mean offset (${dx}, ${dy}) px.`
+      : `View rotated 180°: mean label offset (${dx}, ${dy}) px.`;
   };
   hp.querySelectorAll('.hp-btn').forEach(b => b.addEventListener('click', () => show(Number(b.dataset.fix))));
   show(0);
+}
+
+// Canvas helper: size to CSS width at device pixel ratio.
+function fitCanvas(cv, h) {
+  const w = cv.clientWidth || cv.parentElement.clientWidth;
+  const r = window.devicePixelRatio || 1;
+  cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+  cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(r, 0, 0, r, 0, 0);
+  return { ctx, w };
+}
+function gridLayout(n, w, cell = 11, gap = 2) {
+  const cols = Math.max(10, Math.floor((w + gap) / (cell + gap)));
+  return { cols, rows: Math.ceil(n / cols), cell, gap };
+}
+
+// 3. Waffle: every near-flat held-out view, strongest-100 vs my method.
+const wf = document.querySelector('#eth-mine .wf');
+if (wf) {
+  const cv = wf.querySelector('.wf-canvas'), cap = wf.querySelector('.wf-cap');
+  let data = null, arm = 'a';
+  const draw = () => {
+    if (!data) return;
+    const n = data.a.length;
+    const L = gridLayout(n, cv.parentElement.clientWidth);
+    const { ctx } = fitCanvas(cv, L.rows * (L.cell + L.gap));
+    let saved = 0, lost = 0;
+    for (let i = 0; i < n; i++) {
+      const fa = data.a[i] === '1', fb = data.b[i] === '1';
+      const x = (i % L.cols) * (L.cell + L.gap), y = Math.floor(i / L.cols) * (L.cell + L.gap);
+      const fail = arm === 'a' ? fa : fb;
+      if (fa && !fb) saved++;
+      if (fb && !fa) lost++;
+      ctx.fillStyle = fail ? '#e2554f' : '#e4e4ea';
+      ctx.fillRect(x, y, L.cell, L.cell);
+      if (arm === 'b' && fa && !fb) {
+        ctx.fillStyle = '#fff'; ctx.fillRect(x, y, L.cell, L.cell);
+        ctx.strokeStyle = '#3f9a94'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, L.cell - 2, L.cell - 2);
+      }
+    }
+    const fails = [...(arm === 'a' ? data.a : data.b)].filter(c => c === '1').length;
+    const pct = (100 * fails / n).toFixed(1);
+    cap.textContent = arm === 'a'
+      ? `${fails} of ${n} failed (${pct}%).`
+      : `${fails} of ${n} failed (${pct}%). Green outline: ${saved} fixed. ${lost} new failures.`;
+    wf.querySelectorAll('.wf-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.arm === arm)));
+  };
+  wf.querySelectorAll('.wf-btn').forEach(b => b.addEventListener('click', () => { arm = b.dataset.arm; draw(); }));
+  fetch('eth/flat_views.json').then(r => r.json()).then(d => { data = d; draw(); });
+  window.addEventListener('resize', draw);
 }

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=37">
+  <link rel="stylesheet" href="style.css?v=41">
   <script type="importmap">
     {
       "imports": {
@@ -26,7 +26,8 @@
   <script type="module" src="demos.js?v=30"></script>
   <script type="module" src="forkpoint.js?v=33"></script>
   <script type="module" src="tracker.js?v=25"></script>
-  <script type="module" src="eth.js?v=1"></script>
+  <script type="module" src="eth.js?v=5"></script>
+  <script type="module" src="notebook.js?v=4"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -39,7 +40,7 @@
       </svg>
     </a>
     <nav class="site-nav" aria-label="Main">
-      <a href="#experience">Experience</a><span class="sep" aria-hidden="true">|</span><a href="#research">Research</a><span class="sep" aria-hidden="true">|</span><a href="#eth">ETH</a><span class="sep" aria-hidden="true">|</span><a href="#projects">Projects</a><span class="sep" aria-hidden="true">|</span><a href="#contact">Contact</a>
+      <a href="#experience">Experience</a><span class="sep" aria-hidden="true">|</span><a href="#research">Research</a><span class="sep" aria-hidden="true">|</span><a href="#eth">ETH</a><span class="sep" aria-hidden="true">|</span><a href="#notebook">Notebook</a><span class="sep" aria-hidden="true">|</span><a href="#projects">Projects</a><span class="sep" aria-hidden="true">|</span><a href="#contact">Contact</a>
     </nav>
   </header>
 
@@ -164,24 +165,33 @@
 
       <section id="eth" class="block">
         <h2>At ETH CVG</h2>
-        <p class="section-lede">Work I did for the Computer Vision and Geometry group, and a first look at my own method. The code is private until release; every number below comes from my own runs on the Euler and DelftBlue clusters.</p>
+        <p class="section-lede">My own method and work for the Computer Vision and Geometry group. Code is private until release.</p>
 
         <article class="project eth-card" id="eth-mine">
           <div class="project-head">
-            <h3>My method: fewer keypoints, fewer failures</h3>
+            <h3>Keypoint selection for drone localisation</h3>
             <span class="project-link is-private">own research · paper in preparation</span>
           </div>
           <ul class="tags tags--head"><li>drone relocalisation</li><li>keypoint selection</li><li>TartanAir</li></ul>
-          <p class="pitch"><strong>Problem:</strong> a drone without GPS finds where it is by matching keypoints in its camera image to a map. The usual habit is to keep the strongest keypoints. On views that look almost flat, like roofs and streets seen from above, this often fails.</p>
-          <p class="pitch"><strong>What I built:</strong> a different way to decide which keypoints to keep. How it works stays private until the paper is out; here is what it does.</p>
+          <p class="pitch"><strong>Problem:</strong> a drone without GPS localises by matching keypoints to a map. Keeping the strongest keypoints often fails on near-flat views, like roofs or streets seen from above.</p>
+          <p class="pitch"><strong>Method:</strong> a different way to choose which keypoints to keep. Details after publication.</p>
           <div class="cmp" role="group" aria-label="Compare the usual approach with my method">
             <div class="mc-steps">
-              <button type="button" class="mc-step cmp-btn" data-arm="base" aria-pressed="true">Usual: 400 strongest</button>
+              <button type="button" class="mc-step cmp-btn" data-arm="base" aria-pressed="true">400 strongest</button>
               <button type="button" class="mc-step cmp-btn" data-arm="mine" aria-pressed="false">My method: 100 points</button>
             </div>
             <div class="cmp-rows"></div>
           </div>
-          <p class="notice">What to notice: a quarter of the points, and still fewer failed poses. 19 drone flights held out from all tuning, RaCo keypoints with LightGlue matching. A failure is a pose off by more than 25 cm or 2°. Early result, still being tested.</p>
+          <div class="wf" role="group" aria-label="Every near-flat view of the 19 held-out flights, failed poses marked">
+            <p class="wf-title">100 points each. One square per near-flat view in the 19 test flights; red = failed pose.</p>
+            <div class="mc-steps">
+              <button type="button" class="mc-step wf-btn" data-arm="a" aria-pressed="true">100 strongest</button>
+              <button type="button" class="mc-step wf-btn" data-arm="b" aria-pressed="false">My method</button>
+            </div>
+            <canvas class="wf-canvas" aria-hidden="true"></canvas>
+            <p class="wf-cap" aria-live="polite"></p>
+          </div>
+          <p class="notice">A quarter of the points and fewer failures. 19 held-out flights, RaCo + LightGlue; failure = more than 25 cm or 2° off. Preliminary.</p>
         </article>
 
         <article class="project eth-card" id="eth-depth">
@@ -190,8 +200,8 @@
             <span class="project-link is-private">for the group</span>
           </div>
           <ul class="tags tags--head"><li>PyTorch</li><li>Glue Factory</li><li>MegaDepth</li><li>Slurm</li></ul>
-          <p class="pitch"><strong>Task:</strong> RaCo (3DV 2026) learns its keypoints from synthetic warps of single images. I retrained it so the training pairs come from real photos of the same place, with matches checked against MegaDepth depth maps.</p>
-          <p class="pitch"><strong>The bug I found:</strong> the two halves of the pipeline disagreed on where a pixel's centre is: one puts it at (0, 0), the other at (0.5, 0.5). Upright image pairs hide this, but on a turned view every training label moves by about 0.6 pixels. Toggle the fix below.</p>
+          <p class="pitch"><strong>Task:</strong> RaCo (3DV 2026) trains on synthetic warps of single images. I retrained it on real MegaDepth pairs with depth-checked matches.</p>
+          <p class="pitch"><strong>Bug:</strong> two parts of the pipeline used different pixel-centre conventions, (0, 0) and (0.5, 0.5). On rotated views this shifts every training label by about 0.6 px.</p>
           <div class="hp" role="group" aria-label="Half-pixel offset of the training labels">
             <svg class="hp-svg" viewBox="0 0 240 150" aria-hidden="true"></svg>
             <div class="hp-side">
@@ -202,9 +212,29 @@
               <p class="hp-cap" aria-live="polite"></p>
             </div>
           </div>
-          <p class="pitch eth-result"><strong>Result:</strong> pose accuracy (AUC at 10°) on MegaDepth-1500 rose from 74.4 to <strong>76.6</strong> (+2.1, 95% interval +1.3 to +3.1), and +1.5 on 1,800 unseen test pairs. The cost: 1.7 points of repeatability on rotated images.</p>
+          <p class="pitch eth-result"><strong>Result:</strong> MegaDepth-1500 pose AUC@10° 74.4 → <strong>76.6</strong> (+2.1, 95% CI +1.3 to +3.1); +1.5 on 1,800 test pairs; −1.7 points rotated repeatability.</p>
         </article>
+      </section>
 
+      <section id="notebook" class="block">
+        <h2>Research notebook</h2>
+        <p class="section-lede">Hypotheses I tested, how, and what came out, including the failures. Paper results are left out until publication.</p>
+        <button type="button" class="nbw-launch" aria-haspopup="dialog" aria-controls="nbw">
+          <span class="nbw-bar"><span class="nbw-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="nbw-title">research-notebook</span></span>
+          <span class="nbw-teaser"></span>
+          <span class="nbw-open">Open ↗</span>
+        </button>
+        <dialog class="nbw" id="nbw" aria-label="Research notebook">
+          <div class="nbw-bar">
+            <span class="nbw-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="nbw-title">research-notebook</span>
+            <button type="button" class="nbw-close" aria-label="Close notebook">✕</button>
+          </div>
+          <div class="nbw-body">
+            <nav class="nbw-nav" aria-label="Notebook pages"></nav>
+            <article class="nbw-page" tabindex="-1"></article>
+          </div>
+        </dialog>
       </section>
 
       <section id="projects" class="block">
