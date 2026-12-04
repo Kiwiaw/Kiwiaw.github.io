@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=34">
+  <link rel="stylesheet" href="style.css?v=36">
   <script type="importmap">
     {
       "imports": {
@@ -26,6 +26,7 @@
   <script type="module" src="demos.js?v=30"></script>
   <script type="module" src="forkpoint.js?v=33"></script>
   <script type="module" src="tracker.js?v=25"></script>
+  <script type="module" src="eth.js?v=1"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -38,7 +39,7 @@
       </svg>
     </a>
     <nav class="site-nav" aria-label="Main">
-      <a href="#experience">Experience</a><span class="sep" aria-hidden="true">|</span><a href="#research">Research</a><span class="sep" aria-hidden="true">|</span><a href="#projects">Projects</a><span class="sep" aria-hidden="true">|</span><a href="#contact">Contact</a>
+      <a href="#experience">Experience</a><span class="sep" aria-hidden="true">|</span><a href="#research">Research</a><span class="sep" aria-hidden="true">|</span><a href="#eth">ETH</a><span class="sep" aria-hidden="true">|</span><a href="#projects">Projects</a><span class="sep" aria-hidden="true">|</span><a href="#contact">Contact</a>
     </nav>
   </header>
 
@@ -157,6 +158,69 @@
             <p class="pub-authors"><strong>Kinga Kaczmarzyk</strong></p>
             <p class="pub-venue"><em>ESA ESTEC work, write-up in progress</em></p>
             <p class="pub-note">Matching what an event camera sees during descent to an optical map of the surface, tested in PANGU scenarios.</p>
+          </div>
+        </article>
+      </section>
+
+      <section id="eth" class="block">
+        <h2>At ETH CVG</h2>
+        <p class="section-lede">Work I did for the Computer Vision and Geometry group, and a first look at my own method. The code is private until release; every number below comes from my own runs on the Euler and DelftBlue clusters.</p>
+
+        <article class="project eth-card" id="eth-mine">
+          <div class="project-head">
+            <h3>My method: fewer keypoints, fewer failures</h3>
+            <span class="project-link is-private">own research · paper in preparation</span>
+          </div>
+          <ul class="tags tags--head"><li>drone relocalisation</li><li>keypoint selection</li><li>TartanAir</li></ul>
+          <p class="pitch"><strong>Problem:</strong> a drone without GPS finds where it is by matching keypoints in its camera image to a map. The usual habit is to keep the strongest keypoints. On views that look almost flat, like roofs and streets seen from above, this often fails.</p>
+          <p class="pitch"><strong>What I built:</strong> a different way to decide which keypoints to keep. How it works stays private until the paper is out; here is what it does.</p>
+          <div class="cmp" role="group" aria-label="Compare the usual approach with my method">
+            <div class="mc-steps">
+              <button type="button" class="mc-step cmp-btn" data-arm="base" aria-pressed="true">Usual: 400 strongest</button>
+              <button type="button" class="mc-step cmp-btn" data-arm="mine" aria-pressed="false">My method: 100 points</button>
+            </div>
+            <div class="cmp-rows"></div>
+          </div>
+          <p class="notice">What to notice: a quarter of the points, and still fewer failed poses. 19 drone flights held out from all tuning, RaCo keypoints with LightGlue matching. A failure is a pose off by more than 25 cm or 2°. Early result, still being tested.</p>
+        </article>
+
+        <article class="project eth-card" id="eth-depth">
+          <div class="project-head">
+            <h3>Retraining RaCo with depth labels</h3>
+            <span class="project-link is-private">for the group</span>
+          </div>
+          <ul class="tags tags--head"><li>PyTorch</li><li>Glue Factory</li><li>MegaDepth</li><li>Slurm</li></ul>
+          <p class="pitch"><strong>Task:</strong> RaCo (3DV 2026) learns its keypoints from synthetic warps of single images. I retrained it so the training pairs come from real photos of the same place, with matches checked against MegaDepth depth maps.</p>
+          <p class="pitch"><strong>The bug I found:</strong> the two halves of the pipeline disagreed on where a pixel's centre is: one puts it at (0, 0), the other at (0.5, 0.5). Upright image pairs hide this, but on a turned view every training label moves by about 0.6 pixels. Toggle the fix below.</p>
+          <div class="hp" role="group" aria-label="Half-pixel offset of the training labels">
+            <svg class="hp-svg" viewBox="0 0 240 150" aria-hidden="true"></svg>
+            <div class="hp-side">
+              <div class="mc-steps">
+                <button type="button" class="mc-step hp-btn" data-fix="0" aria-pressed="true">Without fix</button>
+                <button type="button" class="mc-step hp-btn" data-fix="1" aria-pressed="false">With fix</button>
+              </div>
+              <p class="hp-cap" aria-live="polite"></p>
+            </div>
+          </div>
+          <p class="pitch eth-result"><strong>Result:</strong> pose accuracy (AUC at 10°) on MegaDepth-1500 rose from 74.4 to <strong>76.6</strong> (+2.1, 95% interval +1.3 to +3.1), and +1.5 on 1,800 unseen test pairs. The cost: 1.7 points of repeatability on rotated images.</p>
+        </article>
+
+        <article class="project eth-card" id="eth-edge">
+          <div class="project-head">
+            <h3>Fewer keypoints on lines? A clean A/B retrain</h3>
+            <span class="project-link is-private">for the group</span>
+          </div>
+          <ul class="tags tags--head"><li>controlled experiment</li><li>structure tensor</li><li>HPatches</li></ul>
+          <div class="edge">
+            <figure class="edge-fig">
+              <img src="eth/lines_graffiti.jpg" width="560" height="420" loading="lazy" alt="Close-up of a graffiti image with RaCo keypoints: red dots sit on painted edges, green dots elsewhere">
+              <figcaption><span class="dot dot--r"></span>on a straight edge <span class="dot dot--g"></span>elsewhere</figcaption>
+            </figure>
+            <div>
+              <p class="pitch"><strong>Question:</strong> RaCo puts many keypoints along edges, where a point can slide along the line and is hard to match. My supervisor suspected two training details cause this.</p>
+              <p class="pitch"><strong>What I did:</strong> wrote a measure of how many keypoints sit on straight edges, then trained RaCo twice from scratch: the paper's recipe (A) and the proposed change (B), 200k steps each on 417k images.</p>
+              <p class="pitch"><strong>Result:</strong> share of keypoints on edges: released 21.5%, A 18.8%, B 20.4%. Two runs with the same settings already differ by up to 3.3 points, so the change does not fix it. A clear negative result, which saves the group from building on it.</p>
+            </div>
           </div>
         </article>
       </section>

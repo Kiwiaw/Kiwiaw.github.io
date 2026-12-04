@@ -586,3 +586,30 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; bo
   .fp3-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .facts a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 2px; }
+
+/* ETH CVG cards */
+.eth-card .eth-result { margin-top: 12px; }
+.cmp { margin-top: 10px; }
+.cmp-rows { display: grid; gap: 10px; margin-top: 12px; }
+.cmp-row { display: grid; grid-template-columns: 190px 1fr 74px; align-items: center; gap: 10px; font-size: 13.5px; }
+.cmp-label { color: #55555f; }
+.cmp-track { display: block; height: 12px; background: #f1f1f5; border-radius: 999px; overflow: hidden; }
+.cmp-bar { display: block; height: 100%; border-radius: 999px; background: var(--pill); transition: width .45s ease, background .3s; }
+.cmp[data-arm="mine"] .cmp-bar { background: var(--accent); }
+.cmp-val { font-weight: 600; color: var(--navy); text-align: right; font-variant-numeric: tabular-nums; }
+.hp { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: center; margin-top: 10px; }
+.hp-svg { width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.hp-cap { font-size: 13.5px !important; color: #55555f; margin-top: 8px !important; }
+.edge { display: grid; grid-template-columns: 260px 1fr; gap: 16px; margin-top: 10px; align-items: start; }
+.edge-fig { margin: 0; }
+.edge-fig img { width: 100%; height: auto; border-radius: 10px; display: block; }
+.edge-fig figcaption { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1px solid #222; vertical-align: -1px; margin: 0 3px 0 6px; }
+.dot--r { background: #ff3030; margin-left: 0; }
+.dot--g { background: #30e040; }
+@media (max-width: 640px) {
+  .cmp-row { grid-template-columns: 1fr 64px; }
+  .cmp-track { grid-column: 1 / -1; grid-row: 2; }
+  .hp, .edge { grid-template-columns: 1fr; }
+  .hp-svg { max-width: 300px; }
+}
